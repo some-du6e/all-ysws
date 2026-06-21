@@ -1,9 +1,7 @@
 import json
 import urllib.request
-from pyexpat.errors import messages
 
-from openrouter import OpenRouter
-from openai import OpenAI # this is only cuz the docs said so
+from openai import OpenAI
 import os
 from dotenv import load_dotenv
 from components.slack_updatemessages import generateMessages
@@ -12,10 +10,10 @@ def generate(prompt, stream=False, model=os.environ.get("MODEL"), simple=True):
     # prob not the best idea shoving 1000+ characters thru here but it works for now
 
     # init client
-    client = OpenRouter(api_key=os.environ.get("HACKCLUBAI_TOKEN"), server_url=os.environ.get("HACKCLUBAI_URL"))
+    client = OpenAI(api_key=os.environ.get("HACKCLUBAI_TOKEN"), base_url=os.environ.get("HACKCLUBAI_URL"))
 
     # generate response
-    response = client.chat.send(
+    response = client.chat.completions.create(
         model=model,
         messages=[
             {"role": "user", "content": prompt}
@@ -38,7 +36,6 @@ def generate_yap():
     try:
         with open("ysws.json", "r", encoding='utf-8') as f:
             json = f.read()     
-            print(json)
     except Exception as e:
         print("OOPS: "+str(e))
 
@@ -47,7 +44,6 @@ def generate_yap():
     prompt = prompt.replace(replacethisforthejson, json)
     
     respone = generate(prompt)
-    print(respone)
     return respone
 
 
@@ -86,9 +82,9 @@ def kinda_agentic(messages, body, logger, app):
         except Exception as e:
             return "OOPS: "+str(e)
         
-    def refresh_channel_messages(update):
+    def refresh_channel_messages(update=False):
         print("Refreshing channel messages...")
-        generateMessages(app.client,update)
+        generateMessages(app.client, update)
         return "Channel messages refreshed successfully"
         
     def print_hello(string_to_print):

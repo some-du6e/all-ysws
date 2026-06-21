@@ -1,6 +1,7 @@
 import json
 import os
-import components.generate as gen
+
+
 def refreshmessages(client):
     # get the messages from the file
     with open('messages.json', 'r', encoding='utf-8') as file:
@@ -51,6 +52,8 @@ def refreshmessages(client):
     return "Messages refreshed successfully"
 
 def generateMessages(client, update=False):
+    import components.generate as gen
+
     # generate the msg
     yap = gen.generate_yap()
 
